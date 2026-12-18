@@ -25,6 +25,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // Close the mobile menu after the visitor selects a section.
     navLinks.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setMenu(false)));
 
+    // Close the mobile menu when clicking outside the header.
+    const siteHeader = document.querySelector('.site-header');
+    document.addEventListener('click', (event) => {
+      if (navLinks.classList.contains('is-open') && siteHeader && !siteHeader.contains(event.target)) {
+        setMenu(false);
+      }
+    });
+
     // Escape closes the menu and returns focus to the toggle button.
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && navLinks.classList.contains('is-open')) {
@@ -82,7 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+    }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
 
     revealItems.forEach((item) => observer.observe(item));
   } else {
@@ -104,7 +112,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Build a WhatsApp message from the validated project enquiry form.
   // The form does not submit data to a server; it opens WhatsApp for the visitor to send.
   const formError = document.getElementById('form-error');
-  const whatsappNumber = '918095406516'; // Primary WhatsApp number: +91 80954 06516
+  const whatsappNumber = '918861898538'; // Primary WhatsApp number: +91 88618 98538
 
   if (projectForm) {
     projectForm.addEventListener('submit', (event) => {

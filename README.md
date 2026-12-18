@@ -44,8 +44,8 @@ The form builds a pre-filled WhatsApp message in the visitor's browser and opens
 
 ## Contact details used
 
-- Phone / WhatsApp: +91 80954 06516 (primary WhatsApp number)
-- Phone: +91 88618 98538
+- Phone / WhatsApp: +91 88618 98538 (primary WhatsApp number)
+- Phone: +91 80954 06516
 - Email: team.webbros@gmail.com
 - Website reference (shown as text only): webbros-portfolio.pages.dev
 
