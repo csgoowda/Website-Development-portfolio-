@@ -1,76 +1,17 @@
-# WEBBROS — Digital Solutions
+# WEBBROS Digital Solutions
 
-Static website for **WEBBROS — Digital Solutions**, a digital solutions brand offering web development, custom software solutions, digital transformation and video editing.
+The website is plain HTML, CSS and JavaScript, with local WebP images, icons and fonts. Serve the contents of dist directly. No package installation or build is necessary. The downloadable deployment ZIP puts index.html at the root.
 
-Built with HTML5, CSS3 and vanilla JavaScript. No framework, build step or backend. Compatible with GitHub Pages and any static host.
+## Updates
 
-## Project structure
+- Edit text, service options, case studies and contact links in index.html. Keep the data-brief value on each service action identical to the corresponding option value.
+- The canonical URL and sharing metadata use https://webbros-portfolio.pages.dev/. When moving to another domain, update the canonical, og:url and og:image together.
+- style.css holds the colour tokens, accessibility preferences and breakpoints. script.js adds the compact menu, service selection, project dialogs, pointer response and WhatsApp draft.
+- The WhatsApp draft uses the primary chat link as its recipient. Keep both direct chat links and the phone links in sync if a number changes. The website does not store submissions. A short draft opens as a wa.me URL containing the entered information. The visitor must press Send in WhatsApp. Very long drafts stay on the page to copy manually.
+- Direct contact and content remain visible without JavaScript. The form stays disabled and hidden until the handler is ready.
+- Original WB logo and favicons from the supplied archive. The glass W is a new decorative illustration. Project imagery is drawn from the two linked client websites. Confirm permission before using the project images in public marketing.
+- Includes DM Sans, Manrope and Instrument Serif under the accompanying OFL licences.
 
-```text
-.
-├── index.html                  # Page markup and content
-├── style.css                   # Design system and responsive styles
-├── script.js                   # Navigation, scroll effects, reveal animations, WhatsApp form
-├── favicon.ico
-├── assets/
-│   ├── webbros-logo.png        # Original logo (master file, unchanged)
-│   ├── webbros-logo-nav.png    # Lightweight copy of the same logo used in the page
-│   ├── favicon-32.png / favicon-48.png / favicon-512.png
-│   └── apple-touch-icon.png
-└── README.md
-```
+## Checks before replacing a public site
 
-## Brand colours
-
-All colours are defined once, as CSS variables at the top of `style.css`: 
-
-| Token | Value | Use |
-|---|---|---|
-| `--brand-navy` | `#01133D` | Primary backgrounds, navigation |
-| `--brand-deep` | `#000B2B` | Hero, process and footer backgrounds |
-| `--brand-cyan` | `#00E9FB` | Buttons, highlights, icons, interactive states |
-| `--brand-white` | `#FFFFFF` | Text on navy, clean content sections |
-| `--brand-blue` | `#168FD0` | Supporting accents, focus rings, depth |
-
-The logo contains white lettering, so it is only placed on navy backgrounds.
-
-## Sections
-
-Home · About · Services · Our Work (Selected Projects) · Our Process · Contact · Footer
-
-## Enquiry form
-
-The form builds a pre-filled WhatsApp message in the visitor's browser and opens WhatsApp. Nothing is sent to a server. The destination is the primary number, set as `whatsappNumber` in `script.js`.
-
-## Contact details used
-
-- Phone / WhatsApp: +91 88618 98538 (primary WhatsApp number)
-- Phone: +91 80954 06516
-- Email: team.webbros@gmail.com
-- Website reference (shown as text only): webbros-portfolio.pages.dev
-
-## Pending: production domain
-
-`og:url`, the canonical link and any `og:image` are intentionally **not set**. Once the official domain is confirmed, add to `<head>` in `index.html`:
-
-```html
-<link rel="canonical" href="https://YOUR-DOMAIN/">
-<meta property="og:url" content="https://YOUR-DOMAIN/">
-<meta property="og:image" content="https://YOUR-DOMAIN/assets/og-image.png">
-```
-
-## External resources
-
-- Google Fonts (Manrope and DM Sans), with system-font fallbacks.
-- WhatsApp (`wa.me`) for enquiries.
-- The two live project websites shown in the preview phones. Some sites block embedding; each card has a "View Live Website" button.
-
-## Run locally
-
-Open `index.html` in a browser, or use VS Code Live Server (recommended when testing external previews).
-
-## Updating content
-
-- Text and links: `index.html`
-- Colours, spacing and layout: `style.css`
-- Behaviour and the WhatsApp number: `script.js`
+Check mobile navigation and both live destinations. Confirm the two phone numbers, email and WhatsApp recipient. Test an enquiry on a phone and desktop. Keep a backup of the previous public version.

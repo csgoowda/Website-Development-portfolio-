@@ -1,164 +1,176 @@
-/* ==========================================================================
-   WEBBROS interactions
-   - Responsive navigation (with Escape to close)
-   - Header state, scroll progress and active section highlighting
-   - Accessible reveal animations
-   - Service CTAs that preselect the enquiry form
-   - WhatsApp project-enquiry form
-   ========================================================================== */
+'use strict';
 
-document.addEventListener('DOMContentLoaded', () => {
-  // Mobile navigation: toggle the menu and keep ARIA state in sync.
-  const menuToggle = document.querySelector('.menu-toggle');
-  const navLinks = document.querySelector('.nav-links');
-
-  const setMenu = (open) => {
-    if (!menuToggle || !navLinks) return;
-    navLinks.classList.toggle('is-open', open);
-    menuToggle.setAttribute('aria-expanded', String(open));
-    menuToggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
-  };
-
-  if (menuToggle && navLinks) {
-    menuToggle.addEventListener('click', () => setMenu(!navLinks.classList.contains('is-open')));
-
-    // Close the mobile menu after the visitor selects a section.
-    navLinks.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setMenu(false)));
-
-    // Close the mobile menu when clicking outside the header.
-    const siteHeader = document.querySelector('.site-header');
-    document.addEventListener('click', (event) => {
-      if (navLinks.classList.contains('is-open') && siteHeader && !siteHeader.contains(event.target)) {
-        setMenu(false);
-      }
-    });
-
-    // Escape closes the menu and returns focus to the toggle button.
-    document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && navLinks.classList.contains('is-open')) {
-        setMenu(false);
-        menuToggle.focus();
-      }
-    });
-
-    // Reset the menu if the window is resized to the desktop layout.
-    window.matchMedia('(min-width: 961px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
+// All essential content and contact links are visible without JavaScript.
+function navigation(){
+  const nav = document.querySelector('.nav');
+  const toggle = nav.querySelector('.toggle');
+  const links = nav.querySelectorAll('.links a');
+  const small = matchMedia('(max-width:55rem)');
+  function setOpen(value) {
+    toggle.setAttribute('aria-expanded', String(value));
+    toggle.setAttribute('aria-label', value ? 'Close menu' : 'Menu');
   }
-
-  // Header background and thin page progress indicator, updated without blocking scroll.
-  const header = document.querySelector('.site-header');
-  const progress = document.querySelector('.scroll-progress');
-  const onScroll = () => {
-    if (header) header.classList.toggle('is-scrolled', window.scrollY > 12);
-    if (progress) {
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      const percent = maxScroll > 0 ? (window.scrollY / maxScroll) * 100 : 0;
-      progress.style.width = `${Math.min(100, Math.max(0, percent))}%`;
-    }
-  };
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', onScroll, { passive: true });
-  onScroll();
-
-  // Highlight the navigation link for the section currently in view.
-  const sectionLinks = [...document.querySelectorAll('.nav-links a[href^="#"]:not(.nav-contact)')];
-  const sections = sectionLinks
-    .map((link) => document.querySelector(link.getAttribute('href')))
-    .filter(Boolean);
-
-  if ('IntersectionObserver' in window && sections.length) {
-    const spy = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        sectionLinks.forEach((link) => {
-          const active = link.getAttribute('href') === `#${entry.target.id}`;
-          link.classList.toggle('is-active', active);
-          if (active) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current');
-        });
-      });
-    }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
-    sections.forEach((section) => spy.observe(section));
+  function resize(){
+    setOpen(false);
+    toggle.hidden = !small.matches;
   }
-
-  // Reveal sections as they enter the viewport; fall back gracefully on older browsers.
-  const revealItems = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
-
-    revealItems.forEach((item) => observer.observe(item));
-  } else {
-    revealItems.forEach((item) => item.classList.add('is-visible'));
-  }
-
-  // Service CTAs preselect the matching option in the enquiry form.
-  const projectForm = document.getElementById('project-form');
-  const typeInput = document.getElementById('project-type');
-  document.querySelectorAll('[data-service]').forEach((link) => {
-    link.addEventListener('click', () => {
-      if (!typeInput) return;
-      const wanted = link.dataset.service;
-      const match = [...typeInput.options].find((option) => option.text === wanted);
-      if (match) typeInput.value = match.value || match.text;
-    });
+  const isOpen = () => toggle.getAttribute('aria-expanded') === 'true';
+  toggle.addEventListener('click', () => setOpen(!isOpen()));
+  nav.addEventListener('focusout', event => {
+    if (event.relatedTarget && !nav.contains(event.relatedTarget)) setOpen(false);
   });
+  document.addEventListener('click', event => {
+    if (!toggle.contains(event.target)) setOpen(false);
+  });
+  nav.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && isOpen()) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  small.addEventListener('change', resize);
+  document.documentElement.classList.add('compact-menu');
+  resize();
 
-  // Build a WhatsApp message from the validated project enquiry form.
-  // The form does not submit data to a server; it opens WhatsApp for the visitor to send.
-  const formError = document.getElementById('form-error');
-  const whatsappNumber = '918861898538'; // Primary WhatsApp number: +91 88618 98538
-
-  if (projectForm) {
-    projectForm.addEventListener('submit', (event) => {
-      event.preventDefault();
-
-      const nameInput = document.getElementById('client-name');
-      const contactInput = document.getElementById('client-contact');
-      const detailsInput = document.getElementById('project-details');
-
-      // Use native form validation and keep a clear fallback message for invalid fields.
-      if (!projectForm.checkValidity()) {
-        if (formError) formError.hidden = false;
-        projectForm.reportValidity();
-        return;
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      for (const item of entries) {
+        const link = [...links].find(a => a.hash === '#' + item.target.id);
+        if (item.isIntersecting) link.setAttribute('aria-current','location');
+        else link.removeAttribute('aria-current');
       }
+    }, {rootMargin:'-24% 0px -72% 0px'});
+    links.forEach(link => observer.observe(document.querySelector(link.hash)));
+  }
+}
 
-      if (formError) formError.hidden = true;
+function serviceLinks(){
+  function expand(hash){
+    const target = document.getElementById(hash.slice(1));
+    if (target && target.matches('.choices details')) target.open = true;
+  }
+  document.querySelectorAll('.disciplines a').forEach(link => {
+    link.addEventListener('click', () => expand(link.hash));
+  });
+  expand(location.hash);
+  window.addEventListener('hashchange', () => expand(location.hash));
+}
 
-      const name = nameInput.value.trim();
-      const service = typeInput.value.trim();
-      const contact = contactInput ? contactInput.value.trim() : '';
-      const details = detailsInput.value.trim();
-
-      // Encode each value safely so spaces, punctuation, and line breaks survive the URL.
-      const message = [
-        'Hello WEBBROS, I would like to discuss a project.',
-        '',
-        `Name: ${name}`,
-        `Service needed: ${service}`,
-        ...(contact ? [`Phone / email: ${contact}`] : []),
-        '',
-        'Project requirements:',
-        details
-      ].join('\n');
-
-      const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
-      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+function projectStories(){
+  for (const button of document.querySelectorAll('[data-case]')) {
+    const dialog = document.getElementById(button.dataset.case);
+    if (!dialog || !dialog.showModal) continue;
+    button.addEventListener('click', () => {
+      dialog.showModal();
+      dialog.scrollTop = 0;
     });
+    dialog.addEventListener('click',event => {
+      if (event.target === dialog) dialog.close();
+    });
+    button.hidden = false;
+  }
+}
 
-    // Hide the error message again once the visitor starts correcting the form.
-    projectForm.addEventListener('input', () => {
-      if (formError && !formError.hidden && projectForm.checkValidity()) formError.hidden = true;
+function enquiries(){
+  const form = document.querySelector('#project-form');
+  const service = form.querySelector('select');
+  const person = form.querySelector('#client-name');
+  const contact = form.querySelector('#client-contact');
+  const details = form.querySelector('#project-details');
+  const error = form.querySelector('#error');
+  const backup = form.querySelector('#backup');
+  const status = form.querySelector('#status');
+  const draft = form.querySelector('#draft');
+  const chatURL = document.querySelector('#whatsapp').href.split('?')[0];
+  const fields = [service, person, details];
+
+  function resetNotice(){
+    error.hidden = true;
+    backup.hidden = true;
+    draft.value = '';
+    for (const field of fields) {
+      field.removeAttribute('aria-invalid');
+      field.removeAttribute('aria-describedby');
+    }
+  }
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    resetNotice();
+    const bad = fields.find(field => !field.value.trim());
+    if (bad) {
+      error.textContent = bad === service ? 'Choose a service, or select “Not sure yet”.' :
+        bad === person ? 'Enter your name.' : 'Tell us a little about your project.';
+      error.hidden = false;
+      (bad === service ? bad.parentElement : bad).insertAdjacentElement('afterend', error);
+      bad.setAttribute('aria-invalid','true');
+      bad.setAttribute('aria-describedby','error');
+      bad.focus();
+      return;
+    }
+    const message = [
+      'Hello WEBBROS, I’d like to discuss a project.', '',
+      'Name: ' + person.value.trim(),
+      'Service: ' + service.selectedOptions[0].textContent,
+      ...(contact.value.trim() ? ['Phone / email: ' + contact.value.trim()] : []),
+      '',details.value.trim()
+    ].join('\n');
+    const destination = new URL(chatURL);
+    destination.searchParams.set('text', message);
+    draft.value = message;
+    backup.hidden = false;
+    if (destination.href.length > 1900) {
+      status.textContent = 'Your brief is long. Copy the draft, open the chat and paste it there.';
+    } else {
+      status.textContent = 'If WhatsApp didn’t open, copy the draft and paste it into the chat.';
+      window.open(destination.href, '_blank', 'noopener,noreferrer');
+    }
+    backup.scrollIntoView({block:'nearest'});
+  });
+  form.querySelector('fieldset').addEventListener('input',resetNotice);
+  form.querySelector('#copy').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(draft.value);
+      status.textContent = 'Draft copied. Paste it into WhatsApp to send.';
+    } catch {
+      draft.focus();
+      draft.select();
+      status.textContent = 'Your draft is selected. Use Copy on your device.';
+    }
+  });
+  form.noValidate = true;
+  form.querySelector('fieldset').disabled = false;
+  form.hidden = false;
+  for (const link of document.querySelectorAll('[data-brief]')) {
+    link.href = '#project-form';
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (link.dataset.brief) service.value = link.dataset.brief;
+      resetNotice();
+      requestAnimationFrame(() => form.querySelector('h3').focus({preventScroll:true}));
     });
   }
+}
 
-  // Keep the footer year current without requiring a manual annual update.
-  const year = document.getElementById('year');
-  if (year) year.textContent = new Date().getFullYear();
-});
+function glass(){
+  if (!matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference)').matches) return;
+  const intro = document.querySelector('.intro');
+  const object = intro.querySelector('.object');
+  let frame;
+  function tilt(x,y){
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      object.style.setProperty('--tilt-x', x + 'deg');
+      object.style.setProperty('--tilt-y', y + 'deg');
+    });
+  }
+  intro.addEventListener('pointermove',event => {
+    const bounds = intro.getBoundingClientRect();
+    tilt(((event.clientX-bounds.left)/bounds.width-.5)*15, (.5-(event.clientY-bounds.top)/bounds.height)*13);
+  },{passive:true});
+  intro.addEventListener('pointerleave',() => tilt(0,0));
+}
+
+for (const setup of [enquiries,navigation,serviceLinks,projectStories,glass]) {
+  try { setup(); } catch (error) { console.warn(setup.name, error); }
+}
+document.getElementById('year').textContent = new Date().getFullYear();
