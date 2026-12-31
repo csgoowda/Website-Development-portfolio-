@@ -148,3 +148,15 @@
   menu.insertAdjacentHTML('beforeend', '<a href="#preview">Try it</a>');
   actions.insertAdjacentHTML('beforeend', '<a class="pill outline" href="#preview">Try your website</a>');
 })();
+
+// Phones show a compact preview; this opens it full size.
+(() => {
+  const maker = document.querySelector('#preview');
+  if (!maker) return;
+  const button = document.createElement('button');
+  button.type = 'button'; button.className = 'mk-big'; button.textContent = 'Show full preview';
+  button.addEventListener('click', () => {
+    button.textContent = maker.classList.toggle('big') ? 'Make preview smaller' : 'Show full preview';
+  });
+  maker.querySelector('.mk-frame').after(button);
+})();

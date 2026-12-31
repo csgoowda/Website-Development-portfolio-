@@ -110,3 +110,24 @@ html,body{overflow-x:clip}
 #project-form input:focus,#project-form textarea:focus,#project-form select:focus{border-color:var(--cyan);box-shadow:0 0 0 4px #00e9fb26}
 .giant{transition:color .5s}
 .giant:hover{color:#00e9fb22}
+/* phone fixes */
+.maker input:not([type=checkbox]):not([type=radio]),.maker textarea{font-size:16px}
+.mk-big{display:none}
+@media(max-width:55rem){
+.maker{display:flex;flex-direction:column;align-items:stretch;gap:.8rem}
+.mk-stage{display:contents}
+.mk-head{order:-3}
+.mk-frame{order:-2;position:sticky;top:4.5rem;z-index:5;width:100%;height:11rem;flex:none;margin:0;border-width:4px;box-shadow:0 12px 30px #000b}
+.mk-frame.Phone,.mk-frame.Desktop{max-width:100%;border-radius:1rem}
+.mk-frame .mk-site{zoom:.6}
+.mk-big{display:block;order:-1;align-self:center;font-size:.9rem;font-weight:700;color:var(--cyan);padding:.4rem 1rem}
+.maker.big .mk-frame{position:static;height:70vh}
+.maker.big .mk-site{zoom:1}
+.mk-panel{padding:1rem}
+.mk-bar{order:1}
+}
+@media(max-width:47.5rem){
+.float-wa{width:3rem;height:3rem;right:.7rem;animation:none}
+.actions{display:grid;grid-template-columns:1fr 1fr;width:100%}
+.actions .pill:nth-child(3){grid-column:1/-1}
+}

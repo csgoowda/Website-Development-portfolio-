@@ -55,7 +55,7 @@
     });
     frame = visible ? requestAnimationFrame(draw) : 0;
   }
-  size(); draw(); addEventListener('resize', size);
+  size(); draw(); addEventListener('resize', () => { if (hero.clientWidth !== w) size(); });
   if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => {
     visible = e.isIntersecting; if (visible && !frame) draw();
   }).observe(hero);
